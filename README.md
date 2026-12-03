@@ -23,7 +23,7 @@ Prefer exact titles and author order from the paper's official metadata. Sources
 - Info3R: <https://arxiv.org/abs/2609.21938>. Public preprint; the homepage's existing under-review status is retained.
 - Korean Table QA: [KCI record](https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003208010), DOI <https://doi.org/10.14329/isr.2025.27.2.071>. The exact English title and romanized author spellings follow this record.
 
-The three other under-review manuscripts retain their existing titles and authors because matching public official metadata was not found. Their manuscript dates are not inferred.
+The two other under-review manuscripts retain their existing titles and authors because matching public official metadata was not found. Their manuscript dates are not inferred.
 
 ## Validate changes
 

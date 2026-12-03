@@ -126,7 +126,7 @@ class HomepageTests(unittest.TestCase):
                 self.assertTrue((ROOT / href).is_file())
 
     def test_accepted_work_is_first(self):
-        self.assertEqual(len(self.site.titles), 6)
+        self.assertEqual(len(self.site.titles), 5)
         self.assertEqual(self.site.titles[0], 'VGGT-Bridge: Beyond Sequential Pose Graphs via Coarse-Stride Skip Edges')
         self.assertEqual(self.site.titles[1], 'Analyzing the Effects of Table Preprocessing Methods on Korean Question-Answering Performance')
         self.assertLess(self.site.ids.index('table-qa'), self.site.ids.index('under-review'))
@@ -141,7 +141,7 @@ class HomepageTests(unittest.TestCase):
             self.assertIn(url, urls)
         self.assertIn('Info3R: Information-Adaptive Test-Time Training for 3D Reconstruction', self.site.titles)
         self.assertIn('Sang-Huck Won, Jae-Hong Lee, Woo-Hyuk Jung, and Jihwan Woo', self.html)
-        self.assertEqual(self.html.count(' · Under review'), 4)
+        self.assertEqual(self.html.count(' · Under review'), 3)
         self.assertNotIn('Data Preprocessing Methods for Improving Korean Table Question Answering', self.html)
 
 
