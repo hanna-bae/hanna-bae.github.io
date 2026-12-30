@@ -71,22 +71,24 @@ class HomepageTests(unittest.TestCase):
         self.assertIn("pane?.addEventListener('scroll'", js)
         self.assertIn('overscroll-behavior-y:contain', css)
         self.assertIn('@media(max-width:820px)', css)
-        for keyword in ['3D Reconstruction', 'Multi-View Geometry', 'Visual SLAM', 'Sensor Fusion', 'Autonomous Driving']:
+        for keyword in ['Multimodal Learning', 'Visual Generative Models', '3D Reconstruction', 'Multi-View Geometry', 'Visual SLAM', 'Sensor Fusion']:
             self.assertIn('<li>' + keyword + '</li>', self.html)
 
     def test_strict_html_nesting(self):
-        stack, errors = [], []
-        void = {'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
-        class NestingParser(HTMLParser):
-            def handle_starttag(self, tag, attrs):
-                if tag not in void: stack.append(tag)
-            def handle_endtag(self, tag):
-                if tag in void: return
-                if not stack or stack[-1] != tag: errors.append((tag, list(stack)))
-                elif stack: stack.pop()
-        NestingParser().feed(self.html)
-        self.assertEqual(errors, [])
-        self.assertEqual(stack, [])
+        for rel_path in ('index.html', 'ko/index.html'):
+            html = (ROOT / rel_path).read_text()
+            stack, errors = [], []
+            void = {'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
+            class NestingParser(HTMLParser):
+                def handle_starttag(self, tag, attrs):
+                    if tag not in void: stack.append(tag)
+                def handle_endtag(self, tag):
+                    if tag in void: return
+                    if not stack or stack[-1] != tag: errors.append((tag, list(stack)))
+                    elif stack: stack.pop()
+            NestingParser().feed(html)
+            self.assertEqual(errors, [], f'Nesting errors in {rel_path}: {errors}')
+            self.assertEqual(stack, [], f'Unclosed tags in {rel_path}: {stack}')
 
     def test_education_before_publications(self):
         self.assertLess(self.html.index('<section id="education"'), self.html.index('<section id="publications"'))
@@ -104,9 +106,10 @@ class HomepageTests(unittest.TestCase):
         self.assertNotIn('class="pub-year"', self.html)
         bio = self.html.split('<div class="bio">')[1].split('</div>')[0]
         self.assertLess(len(bio.split()), 105)
-        self.assertIn('particularly 3D reconstruction and robot vision.', bio)
         self.assertIn('from GIST, with minors in Mathematics and Artificial Intelligence.', bio)
-        self.assertIn('https://scholar.google.com/citations?hl=ko&user=GdQtWNQAAAAJ', {link.get('href') for link in self.site.links})
+        urls = {link.get('href') for link in self.site.links}
+        self.assertIn('https://scholar.google.com/citations?hl=ko&user=GdQtWNQAAAAJ', urls)
+        self.assertIn('https://scholar.google.com/citations?user=XWCAnj8AAAAJ&hl=en', urls)
 
     def test_profile_identity_and_avatar(self):
         self.assertIn('type="image/png" href="assets/ggyu-avatar.png?v=1"', self.html)
@@ -126,22 +129,27 @@ class HomepageTests(unittest.TestCase):
                 self.assertTrue((ROOT / href).is_file())
 
     def test_accepted_work_is_first(self):
-        self.assertEqual(len(self.site.titles), 5)
+        self.assertEqual(len(self.site.titles), 4)
         self.assertEqual(self.site.titles[0], 'VGGT-Bridge: Beyond Sequential Pose Graphs via Coarse-Stride Skip Edges')
         self.assertEqual(self.site.titles[1], 'Analyzing the Effects of Table Preprocessing Methods on Korean Question-Answering Performance')
+        self.assertEqual(self.site.titles[2], 'Position Matters in the Overlap: Analyzing Chunk Alignment for Long RGB Sequences')
         self.assertLess(self.site.ids.index('table-qa'), self.site.ids.index('under-review'))
-        self.assertLess(self.site.ids.index('under-review'), self.site.ids.index('info3r'))
+        self.assertLess(self.site.ids.index('under-review'), self.site.ids.index('bird'))
+        self.assertLess(self.site.ids.index('bird'), self.site.ids.index('info3r'))
         self.assertIn('ACCV 2026 · Accepted', self.html)
 
     def test_verified_metadata_and_links(self):
         urls = {link.get('href') for link in self.site.links}
         for url in ('https://arxiv.org/abs/2610.06594', 'https://arxiv.org/pdf/2610.06594',
+                    'https://arxiv.org/abs/2612.10353', 'https://arxiv.org/pdf/2612.10353',
                     'https://arxiv.org/abs/2609.21938', 'https://arxiv.org/pdf/2609.21938',
                     'https://doi.org/10.14329/isr.2025.27.2.071', 'https://github.com/BeCow5X5/VGGT-Bridge'):
             self.assertIn(url, urls)
         self.assertIn('Info3R: Information-Adaptive Test-Time Training for 3D Reconstruction', self.site.titles)
         self.assertIn('Sang-Huck Won, Jae-Hong Lee, Woo-Hyuk Jung, and Jihwan Woo', self.html)
-        self.assertEqual(self.html.count(' · Under review'), 3)
+        self.assertEqual(self.html.count(' · Under review'), 1)
+        self.assertNotIn('VistaGS', self.html)
+        self.assertNotIn('TOEIC', self.html)
         self.assertNotIn('Data Preprocessing Methods for Improving Korean Table Question Answering', self.html)
 
 
